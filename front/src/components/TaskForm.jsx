@@ -15,7 +15,7 @@ const TaskForm = ({ onsubmit, loading = false }) => {
     setTitle("");
   };
   return (
-    <Card className="galss-card animate-fade-in">
+    <Card className="glass-card animate-fade-in">
       <CardContent className="p-4">
         <form onSubmit={handleSubmit} className="flex items-center gap-3">
           <div className="w-5 h-5 text-primary/60 flex-shrink-0">●</div>

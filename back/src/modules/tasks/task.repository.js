@@ -53,9 +53,7 @@ export const search = (userId, filter) => {
   if (filter.priority !== undefined) {
     where.priority = filter.priority;
   }
-  if (filter.status === "in_progress") {
-    where.subtasks = { some: { status: "pending" } };
-  } else if (filter.status) {
+  if (filter.status) {
     where.status = filter.status;
   }
 

@@ -145,7 +145,7 @@ const TagSelector = ({ selectedTags = [], onTagsChange, loading = false }) => {
                 <Button
                   type="button"
                   size="sm"
-                  disabled={loading}
+                  disabled={loading || tagLoading}
                   onClick={handleCreateTag}
                 >
                   +

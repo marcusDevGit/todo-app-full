@@ -17,8 +17,7 @@ describe("User API", () => {
       password: "123456",
     });
     token = res.body.data.token;
-    // amazonq-ignore-next-line
-    userId = res.body.data.user.discribe;
+    userId = res.body.data.user.id;
   });
   afterAll(async () => {
     await prisma.$disconnect();
@@ -33,7 +32,7 @@ describe("User API", () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty("id");
-      expect(res.body.data).toHaveProperty("name");
+      expect(res.body.data).toHaveProperty("name", "User Test");
       expect(res.body.data).toHaveProperty("email");
     });
     it("não deve retornar perfil sem token", async () => {
@@ -52,6 +51,7 @@ describe("User API", () => {
         });
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+      expect(res.body.data.name).toBe("Nome Atualizado");
     });
   });
 });

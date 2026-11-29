@@ -6,6 +6,7 @@ import fs from "fs";
 describe("Files Api", () => {
   let token;
   let taskId;
+  const uploadedFiles = [];
 
   beforeAll(async () => {
     await prisma.attachment.deleteMany();
@@ -41,6 +42,12 @@ describe("Files Api", () => {
     if (fs.existsSync("test-file.txt")) {
       fs.unlinkSync("test-file.txt");
     }
+    for (const fileUrl of uploadedFiles) {
+      const filePath = `src${fileUrl}`;
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
     await prisma.$disconnect();
   });
 
@@ -50,6 +57,10 @@ describe("Files Api", () => {
         .post(`/api/files/${taskId}`)
         .set("Authorization", `Bearer ${token}`)
         .attach("file", "test-file.txt");
+
+      if (res.body?.data?.url) {
+        uploadedFiles.push(res.body.data.url);
+      }
 
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);

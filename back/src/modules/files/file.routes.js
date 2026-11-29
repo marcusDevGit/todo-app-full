@@ -66,6 +66,7 @@ router.use(auth);
  *               $ref: '#/components/schemas/Error'
  */
 router.post("/:taskId", upload.single("file"), controller.uploadFile);
+router.get("/download/:id", controller.download);
 
 /**
  * @swagger

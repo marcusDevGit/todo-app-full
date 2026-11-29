@@ -1,6 +1,28 @@
 import { Router } from "express";
+import { body } from "express-validator";
 import * as controller from "./user.controller.js";
 import auth from "../../middleware/authMiddleware.js";
+import validate from "../../middleware/validate.js";
+
+const updateProfileValidation = [
+  body("name")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage("Nome não pode ser vazio")
+    .isLength({ max: 100 })
+    .withMessage("Nome muito longo"),
+  body("email")
+    .optional()
+    .trim()
+    .isEmail()
+    .withMessage("Email inválido")
+    .normalizeEmail(),
+  body("password")
+    .optional()
+    .isLength({ min: 6 })
+    .withMessage("Senha deve ter no mínimo 6 caracteres"),
+];
 
 const router = Router();
 
@@ -81,6 +103,6 @@ router.get("/profile", controller.getProfile);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.put("/profile", controller.updateProfile);
+router.put("/profile", updateProfileValidation, validate, controller.updateProfile);
 
 export default router;

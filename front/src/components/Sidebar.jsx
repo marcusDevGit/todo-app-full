@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState } from "react";
 import {
   Home,
   Star,
@@ -105,7 +105,7 @@ const Sidebar = ({
             </p>
           </div>
         </div>
-        <nav className="flex-1 p-4 overflow-y-auto scroll-thin">
+        <nav className="flex-1 p-4">
           <div className="space-y-1">
             {menuItems.map((item) => {
               const Icon = item.icon;

@@ -21,6 +21,7 @@ const PlannedView = ({
   onToggleStatus,
   onToggleImportant,
   onDelete,
+  onSelectTask,
   onToggleSubtask,
   onEditTask,
   activeView,
@@ -95,7 +96,8 @@ const PlannedView = ({
 
     return (
       <Card
-        className={`glass-card animate-fade-in hover:shadow-lg transition-all ${getPriorityColor(
+        onClick={() => onSelectTask?.(task)}
+        className={`glass-card animate-fade-in hover:shadow-lg transition-all cursor-pointer ${getPriorityColor(
           task.priority,
         )} ${isCompleted ? "opacity-75" : ""}`}
       >

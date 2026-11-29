@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Card, CardContent } from "./ui/card";
@@ -12,31 +12,27 @@ const SearchFilter = ({ onSearch, tags = [] }) => {
   const [priority, setPriority] = useState("");
   const [status, setStatus] = useState("");
   const [showFilters, setShowFilters] = useState(false);
-
-  const performSearch = (filters) => {
-    onSearch({
-      title: filters.title,
-      tagIds:
-        filters.selectedTags.length > 0
-          ? JSON.stringify(filters.selectedTags)
-          : "",
-      dueDateFrom: filters.dueDateFrom,
-      dueDateTo: filters.dueDateTo,
-      priority: filters.priority,
-      status: filters.status,
-    });
-  };
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
-    performSearch({
-      title,
-      selectedTags,
-      dueDateFrom,
-      dueDateTo,
-      priority,
-      status,
-    });
-  }, [title, selectedTags, dueDateFrom, dueDateTo, priority, status]);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      onSearch({
+        title,
+        tagIds: selectedTags.length > 0 ? JSON.stringify(selectedTags) : "",
+        dueDateFrom,
+        dueDateTo,
+        priority,
+        status,
+      });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [title, selectedTags, dueDateFrom, dueDateTo, priority, status, onSearch]);
 
   const handleReset = () => {
     setTitle("");

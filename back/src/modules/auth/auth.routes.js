@@ -1,6 +1,26 @@
 import { Router } from "express";
+import { body } from "express-validator";
+import validate from "../../middleware/validate.js";
 const router = Router();
 import { register, login } from "./auth.controller.js";
+
+const registerValidation = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Nome é obrigatório")
+    .isLength({ max: 100 })
+    .withMessage("Nome muito longo"),
+  body("email").trim().isEmail().withMessage("Email inválido").normalizeEmail(),
+  body("password")
+    .isLength({ min: 6 })
+    .withMessage("Senha deve ter no mínimo 6 caracteres"),
+];
+
+const loginValidation = [
+  body("email").trim().isEmail().withMessage("Email inválido").normalizeEmail(),
+  body("password").notEmpty().withMessage("Senha é obrigatória"),
+];
 
 /**
  * @swagger
@@ -60,7 +80,7 @@ import { register, login } from "./auth.controller.js";
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/register", register);
+router.post("/register", registerValidation, validate, register);
 
 /**
  * @swagger
@@ -116,6 +136,6 @@ router.post("/register", register);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/login", login);
+router.post("/login", loginValidation, validate, login);
 
 export default router;

@@ -1,7 +1,15 @@
 import pkg from "jsonwebtoken";
 const { sign, verify } = pkg;
 
-export const generateToken = (playload) =>
-  sign(playload, process.env.JWT_SECRET, { expiresIn: "1d" });
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET não configurado nas variáveis de ambiente");
+  }
+  return secret;
+};
 
-export const verifyToken = (token) => verify(token, process.env.JWT_SECRET);
+export const generateToken = (payload) =>
+  sign(payload, getJwtSecret(), { expiresIn: "1d" });
+
+export const verifyToken = (token) => verify(token, getJwtSecret());

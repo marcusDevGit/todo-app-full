@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { Menu } from "lucide-react";
@@ -56,7 +56,7 @@ const Dashboard = () => {
     }
   };
 
-  const handleSearch = async (filters) => {
+  const handleSearch = useCallback(async (filters) => {
     setLoading(true);
     try {
       const response = await taskService.search(filters);
@@ -67,7 +67,7 @@ const Dashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     if (!authLoading && user) {

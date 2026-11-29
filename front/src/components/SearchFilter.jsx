@@ -13,6 +13,11 @@ const SearchFilter = ({ onSearch, tags = [] }) => {
   const [status, setStatus] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const isFirstRender = useRef(true);
+  const onSearchRef = useRef(onSearch);
+
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+  }, [onSearch]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -21,7 +26,7 @@ const SearchFilter = ({ onSearch, tags = [] }) => {
     }
 
     const timer = setTimeout(() => {
-      onSearch({
+      onSearchRef.current({
         title,
         tagIds: selectedTags.length > 0 ? JSON.stringify(selectedTags) : "",
         dueDateFrom,
@@ -32,7 +37,7 @@ const SearchFilter = ({ onSearch, tags = [] }) => {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [title, selectedTags, dueDateFrom, dueDateTo, priority, status, onSearch]);
+  }, [title, selectedTags, dueDateFrom, dueDateTo, priority, status]);
 
   const handleReset = () => {
     setTitle("");

@@ -1,6 +1,21 @@
 import { Router } from "express";
+import { body } from "express-validator";
 import * as controller from "./tag.controller.js";
 import auth from "../../middleware/authMiddleware.js";
+import validate from "../../middleware/validate.js";
+
+const createTagValidation = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Nome da tag é obrigatório")
+    .isLength({ max: 50 })
+    .withMessage("Nome da tag muito longo"),
+  body("color")
+    .optional()
+    .matches(/^#[0-9a-fA-F]{6}$/)
+    .withMessage("Cor deve estar no formato hexadecimal (#RRGGBB)"),
+];
 
 const router = Router();
 
@@ -87,7 +102,7 @@ router.get("/", controller.getAll);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/", controller.create);
+router.post("/", createTagValidation, validate, controller.create);
 
 /**
  * @swagger

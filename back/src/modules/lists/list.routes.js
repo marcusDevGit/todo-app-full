@@ -1,6 +1,17 @@
 import { Router } from "express";
+import { body } from "express-validator";
 import * as listController from "./list.controller.js";
 import authMiddleware from "../../middleware/authMiddleware.js";
+import validate from "../../middleware/validate.js";
+
+const listValidation = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Nome da lista é obrigatório")
+    .isLength({ max: 100 })
+    .withMessage("Nome da lista muito longo"),
+];
 
 const router = Router();
 
@@ -47,7 +58,7 @@ router.use(authMiddleware);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/", listController.create);
+router.post("/", listValidation, validate, listController.create);
 
 /**
  * @swagger
@@ -154,7 +165,7 @@ router.get("/:id", listController.getById);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.put("/:id", listController.update);
+router.put("/:id", listValidation, validate, listController.update);
 
 /**
  * @swagger

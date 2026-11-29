@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma.js";
+import AppError from "../../core/error.js";
 
 const colors = [
   "#ef4444",
@@ -14,22 +15,68 @@ const colors = [
   "#ffafa3",
   "#3d0338",
 ];
-export const create = async (data) => {
-  const color = data.color || colors[Math.floor(Math.random() * colors.length)];
+
+const parseTagId = (id) => {
+  const parsed = Number.parseInt(id, 10);
+  if (Number.isNaN(parsed) || parsed <= 0) {
+    throw new AppError("ID da tag inválido", 400);
+  }
+  return parsed;
+};
+
+export const create = async (userId, { name, color }) => {
+  const cleanName = name?.trim();
+  if (!cleanName) {
+    throw new AppError("Nome da tag é obrigatório", 400);
+  }
+
+  const existing = await prisma.tag.findFirst({
+    where: { name: cleanName, userId },
+  });
+  if (existing) {
+    throw new AppError("Tag já existe", 400);
+  }
+
+  const resolvedColor =
+    color || colors[Math.floor(Math.random() * colors.length)];
+
   return prisma.tag.create({
-    data: { ...data, color },
+    data: { name: cleanName, color: resolvedColor, userId },
   });
 };
 
-export const getAll = () => prisma.tag.findMany();
+export const getAll = (userId) =>
+  prisma.tag.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+  });
 
-export const update = async (id, data) => {
+export const update = async (id, userId, { name, color }) => {
+  const tagId = parseTagId(id);
+  const existing = await prisma.tag.findFirst({
+    where: { id: tagId, userId },
+  });
+  if (!existing) {
+    throw new AppError("Tag não encontrada", 404);
+  }
+
   return prisma.tag.update({
-    where: { id: parseInt(id) },
-    data,
+    where: { id: tagId },
+    data: {
+      ...(name !== undefined ? { name: name.trim() } : {}),
+      ...(color !== undefined ? { color } : {}),
+    },
   });
 };
 
-export const remove = async (id) => {
-  return prisma.tag.delete({ where: { id: parseInt(id) } });
+export const remove = async (id, userId) => {
+  const tagId = parseTagId(id);
+  const existing = await prisma.tag.findFirst({
+    where: { id: tagId, userId },
+  });
+  if (!existing) {
+    throw new AppError("Tag não encontrada", 404);
+  }
+
+  return prisma.tag.delete({ where: { id: tagId } });
 };

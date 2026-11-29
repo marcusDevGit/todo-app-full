@@ -16,7 +16,7 @@ import SubTaskList from "./SubtaskList";
 import { taskService } from "@/services/taskService";
 import { useToast } from "@/hooks/useToast";
 
-const TaskDetails = ({ task, onClose, onUpdate }) => {
+const TaskDetails = ({ task, onClose, onUpdate, userLists = [] }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [subtasks, setSubtasks] = useState(task.subtasks || []);
@@ -105,6 +105,7 @@ const TaskDetails = ({ task, onClose, onUpdate }) => {
             onSave={handleSave}
             onCancel={() => setIsEditing(false)}
             loading={loading}
+            userLists={userLists}
           />
         </div>
       </div>

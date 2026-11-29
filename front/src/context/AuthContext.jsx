@@ -22,20 +22,17 @@ export const AuthProvider = ({ children }) => {
       try {
         const token = localStorage.getItem("token");
         if (token) {
-          api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
           const decoded = decodeToken(token);
+          if (!decoded || (decoded.exp && decoded.exp * 1000 <= Date.now())) {
+            throw new Error("Token expirado ou inválido");
+          }
 
-          if (decoded) {
-            // Tenta diferentes estruturas possíveis do JWT
-            const userData = decoded.user || decoded.data?.user || decoded;
-            if (userData && userData.id) {
-              setUser(userData);
-            } else {
-              throw new Error("Estrutura de token inválida");
-            }
+          api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+          const userData = decoded.user || decoded.data?.user || decoded;
+          if (userData && userData.id) {
+            setUser(userData);
           } else {
-            throw new Error("Token não decodificado");
+            throw new Error("Estrutura de token inválida");
           }
         }
       } catch (error) {
@@ -47,6 +44,13 @@ export const AuthProvider = ({ children }) => {
       }
     };
     initAuth();
+
+    const handleUnauthorized = () => {
+      setUser(null);
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
   }, []);
 
   const login = async (email, password) => {

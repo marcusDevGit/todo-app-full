@@ -28,10 +28,7 @@ const Dashboard = () => {
 
   const loadTasks = async () => {
     try {
-      const isUserListActive = userLists.some((list) => list.id === activeView);
-      const response = await taskService.getTasks(
-        isUserListActive ? activeView : undefined,
-      );
+      const response = await taskService.getTasks();
       setTasks(response.data.data);
     } catch (error) {
       console.error("Erro ao caregar tarefas:", error);
@@ -92,9 +89,11 @@ const Dashboard = () => {
   const handleCreateTask = async (data) => {
     setLoading(true);
     try {
+      const isUserListActive = userLists.some((list) => list.id === activeView);
       await taskService.createTask({
         title: data.title,
         status: "pending",
+        ...(isUserListActive ? { listId: activeView } : {}),
       });
       addToast("Tarefa criada com sucesso!", "success");
       loadTasks();
@@ -207,7 +206,7 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Erro ao criar a lista:", error);
       addToast(
-        error.response?.data?.error || "Erro ao criar a lista:",
+        error.response?.data?.message || "Erro ao criar a lista",
         "error",
       );
     } finally {
@@ -252,7 +251,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="flex min-h-screen">
       <Sidebar
         activeView={activeView}
         setActiveView={setActiveView}
@@ -266,7 +265,7 @@ const Dashboard = () => {
         logout={logout}
       />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col">
         <div className="lg:hidden flex items-center justify-between p-4 bg-card border-b">
           <Button
             onClick={() => setShowMobileSidebar(true)}
@@ -278,7 +277,7 @@ const Dashboard = () => {
           <h1 className="text-xl font-bold gradient-text">To Do List</h1>
           <div className="w-10" />
         </div>
-        <div className="flex-1 overflow-y-auto p-6 scrollbar-thin">
+        <div className="flex-1 p-6">
           <div className="max-w-4xl mx-auto space-y-6">
             <div className="flex items-center justify-between">
               <div>
@@ -355,6 +354,7 @@ const Dashboard = () => {
       {selectedTask && (
         <TaskDetails
           task={selectedTask}
+          userLists={userLists}
           onClose={() => {
             setSelectedTask(null);
             loadTasks();

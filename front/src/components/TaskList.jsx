@@ -148,7 +148,8 @@ const TaskList = ({
         return (
           <div key={task.id}>
             <Card
-              className={`glass-card animate-fade-in hover:shadow-lg transition-all ${getPriorityColor(
+              onClick={() => onSelectTask?.(task)}
+              className={`glass-card animate-fade-in hover:shadow-lg transition-all cursor-pointer ${getPriorityColor(
                 task.priority,
               )}`}
             >

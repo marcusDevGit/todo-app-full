@@ -32,7 +32,7 @@ const Register = () => {
       if (result.success) {
         navigate("/dashboard");
       } else {
-        setError(result.error);
+        setError(result.message);
       }
     } catch {
       setError("Erro inesperado. Tente novamente.");

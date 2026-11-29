@@ -65,9 +65,7 @@ export const CheckReminders = async () => {
     if (shouldSendReminder(task, now)) {
       const reminderId = `${task.id}`;
 
-      if (processedReminders.has(reminderId)) {
-        const time = task.reminderTime ? ` às ${task.reminderTime}` : "";
-
+      if (!processedReminders.has(reminderId)) {
         await prisma.task.update({
           where: { id: task.id },
           data: { lastReminderSent: now },
@@ -75,7 +73,7 @@ export const CheckReminders = async () => {
 
         processedReminders.add(reminderId);
 
-        setTimeout(() => processedReminders.delete(reminderId), 3600000);
+        setTimeout(() => processedReminders.delete(reminderId), 3600000).unref();
       }
     }
   }

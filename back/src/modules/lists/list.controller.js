@@ -1,12 +1,10 @@
 import * as listService from "./list.service.js";
-import AppError from "../../core/error.js";
+import { success } from "../../core/responses.js";
 
 export const create = async (req, res, next) => {
   try {
-    const { name } = req.body;
-    const userId = req.userId;
-    const newList = await listService.create(name, userId);
-    res.status(201).json({ data: newList });
+    const newList = await listService.create(req.body.name, req.userId);
+    success(res, newList, "Lista criada com sucesso", 201);
   } catch (error) {
     next(error);
   }
@@ -14,9 +12,8 @@ export const create = async (req, res, next) => {
 
 export const getAll = async (req, res, next) => {
   try {
-    const userId = req.userId;
-    const lists = await listService.getAll(userId);
-    res.status(200).json({ data: lists });
+    const lists = await listService.getAll(req.userId);
+    success(res, lists);
   } catch (error) {
     next(error);
   }
@@ -24,13 +21,8 @@ export const getAll = async (req, res, next) => {
 
 export const getById = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const userId = req.userId;
-    const list = await listService.getById(parseInt(id), userId);
-    if (!list) {
-      throw new AppError("lista não encontrada", 404);
-    }
-    res.status(200).json({ data: list });
+    const list = await listService.getById(req.params.id, req.userId);
+    success(res, list);
   } catch (error) {
     next(error);
   }
@@ -38,11 +30,12 @@ export const getById = async (req, res, next) => {
 
 export const update = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { name } = req.body;
-    const userId = req.userId;
-    const updatedList = await listService.update(parseInt(id), name, userId);
-    res.status(200).json({ data: updatedList });
+    const updatedList = await listService.update(
+      req.params.id,
+      req.body.name,
+      req.userId,
+    );
+    success(res, updatedList, "Lista atualizada com sucesso");
   } catch (error) {
     next(error);
   }
@@ -50,10 +43,8 @@ export const update = async (req, res, next) => {
 
 export const remove = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const userId = req.userId;
-    await listService.remove(parseInt(id), userId);
-    res.status(204).send();
+    await listService.remove(req.params.id, req.userId);
+    success(res, null, "Lista excluída com sucesso");
   } catch (error) {
     next(error);
   }

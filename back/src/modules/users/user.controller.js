@@ -13,7 +13,7 @@ export const getProfile = async (req, res, next) => {
 export const updateProfile = async (req, res, next) => {
   try {
     const user = await service.updateProfile(req.user.id, req.body);
-    success(res, "Perfil atualizado");
+    success(res, user, "Perfil atualizado");
   } catch (error) {
     next(error);
   }
